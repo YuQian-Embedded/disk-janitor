@@ -1,0 +1,13 @@
+# Runtime reports, manifests, Treemap HTML & logs (contains local machine paths — NEVER commit)
+state/
+temp_sandbox/
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.env
+last-*.json
+last-*.md
+treemap-*.html
+decisions*.json
