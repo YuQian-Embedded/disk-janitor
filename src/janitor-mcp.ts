@@ -443,8 +443,11 @@ async function callTool(name: string, args: any): Promise<string> {
       groups = snap.groups;
     }
 
+    if (mode !== 'recycle' && mode !== 'hardlink_merge' && mode !== 'hardlink') {
+      return `错误: 不支持的 mode="${mode}"，仅支持 "recycle" 或 "hardlink_merge"。`;
+    }
     const manifest: ManifestEntry[] = [];
-    if (mode === 'hardlink_merge') {
+    if (mode === 'hardlink_merge' || mode === 'hardlink') {
       const hm = hardlinkMergeDupes(groups, { yes: !dryRun, selectedHashes: hashes, manifest });
       const mf = dryRun ? '(演练)' : saveManifest(manifest);
       return [

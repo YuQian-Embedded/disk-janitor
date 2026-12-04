@@ -49,12 +49,14 @@ export function migrateWithJunction(opts: {
 
   mkdirSync(toLong(path.dirname(dst)), { recursive: true });
   // 第1步: 校验拷贝至目标目录
-  const rc = spawnSync('robocopy', [src, dst, '/E', '/COPY:DAT', '/R:1', '/W:1', '/MT:4'], {
+  const rc = spawnSync('robocopy', [src, dst, '/E', '/COPY:DAT', '/R:1', '/W:1', '/MT:4', '/NFL', '/NDL', '/NJH', '/NJS', '/NP'], {
     encoding: 'utf8',
     timeout: 600_000,
+    maxBuffer: 64 * 1024 * 1024,
   });
   if ((rc.status ?? 99) >= 8) {
-    return { ok: false, src, dst, bytes: mSrc.bytes, files: mSrc.files, rolledBack: false, message: `robocopy 拷贝失败 (exit=${rc.status})` };
+    const errDetail = rc.error ? ` (${rc.error.message})` : '';
+    return { ok: false, src, dst, bytes: mSrc.bytes, files: mSrc.files, rolledBack: false, message: `robocopy 拷贝失败 (exit=${rc.status})${errDetail}` };
   }
 
   const mDst = measureSubtree(dst);
