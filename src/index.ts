@@ -288,7 +288,7 @@ async function main(): Promise<number> {
     const candsToClean = cands.filter((c) => l1.some((x) => x.path.toLowerCase() === c.path.toLowerCase()));
     const r = cleanL1(candsToClean, { yes: true, manifest, onProgress: (m) => console.log('  ' + m) });
     const mf = saveManifest(manifest);
-    console.log(`✅ 释放: ${fmtSize(r.freedBytes)}\nmanifest -> ${mf}`);
+    console.log(`✅ 移入回收站的逻辑大小: ${fmtSize(r.freedBytes)}\nmanifest -> ${mf}`);
     if (values.push) pushWechat(`[disk-janitor] 智能清理：移入回收站 ${fmtSize(r.freedBytes)}；C 剩 ${fmtSize(driveFree('C') ?? 0)}`);
     return 0;
   }

@@ -254,7 +254,7 @@ async function runTests() {
   console.log(`\n[阶段 9] MCP stdio 真实 JSON-RPC 全链路闭环 (查重 -> 短哈希直清)`);
   const hadLastDupes = existsSync(DEFAULT_DUPES_PATH);
   const savedDupesBackup = hadLastDupes ? readFileSync(DEFAULT_DUPES_PATH, 'utf8') : null;
-  const mcpProc = spawn(process.execPath, [path.join(JANITOR_HOME, 'src', 'janitor-mcp.ts')], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const mcpProc = spawn(process.execPath, [path.resolve(import.meta.dirname, '../src/janitor-mcp.ts')], { stdio: ['pipe', 'pipe', 'inherit'] });
   try {
     await mcpRpcCall(mcpProc, 1, 'initialize', {});
     const listRes = await mcpRpcCall(mcpProc, 2, 'tools/list', {});

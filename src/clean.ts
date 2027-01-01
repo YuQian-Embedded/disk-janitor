@@ -46,7 +46,11 @@ const GUARD = [
 export function isGuarded(p: string, allowedRuleRoots: string[] = []): boolean {
   const norm = shortPath(p).replace(/\\+$/, '');
   if (/\\gamevideos\\/i.test(norm) && !/\\_nvidia_temp/i.test(norm)) return true;
-  if (allowedRuleRoots.some((r) => norm.toLowerCase().startsWith(r.replace(/\\+$/, '').toLowerCase()))) return false;
+  if (allowedRuleRoots.some((r) => {
+    const root = shortPath(r).replace(/\\+$/, '').toLowerCase();
+    const target = norm.toLowerCase();
+    return target === root || target.startsWith(root + '\\');
+  })) return false;
   return GUARD.some((re) => re.test(norm));
 }
 
@@ -137,14 +141,16 @@ foreach ($f in $files) {
 
   let freed = 0;
   const out = (r.stdout ?? '').split(/\r?\n/);
+  const successSet = new Set<string>();
   const failSet = new Set<string>();
   for (const line of out) {
+    if (line.startsWith('OK\t')) successSet.add(line.split('\t')[1]?.toLowerCase());
     if (line.startsWith('FAIL\t')) failSet.add(line.split('\t')[1]?.toLowerCase());
   }
 
   for (const p of safePaths) {
     const sp = shortPath(p.path);
-    const ok = !failSet.has(sp.toLowerCase());
+    const ok = successSet.has(sp.toLowerCase()) && !failSet.has(sp.toLowerCase());
     manifest.push({
       at: new Date().toISOString(),
       action: 'recycle',

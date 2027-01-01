@@ -38,6 +38,26 @@ import {
 import { loadAgentConfig, saveAgentConfig, type AgentConfig } from './agent-config.ts';
 import { fmtSize, shortPath, bar, searchTree, JANITOR_HOME, STATE_DIR } from './util.ts';
 
+function readDriveFree(drives: string[]): Map<string, number> {
+  const result = new Map<string, number>();
+  for (const drive of drives) {
+    const d = drive.toUpperCase().replace(/:$/, '');
+    if (!/^[A-Z]$/.test(d)) continue;
+    try {
+      const s = statfsSync(d + ':\\', { bigint: true });
+      result.set(d, Number(s.bsize * s.bavail));
+    } catch { /* unavailable volume */ }
+  }
+  return result;
+}
+
+function formatFreeChange(before: Map<string, number>, after: Map<string, number>): string {
+  return [...before].filter(([d]) => after.has(d)).map(([d, n]) => {
+    const delta = after.get(d)! - n;
+    return `${d}: 可用空间变化 ${delta >= 0 ? '+' : '-'}${fmtSize(Math.abs(delta))}`;
+  }).join('；');
+}
+
 interface RpcReq {
   jsonrpc: string;
   id?: number | string | null;
@@ -535,9 +555,11 @@ async function callTool(name: string, args: any): Promise<string> {
     const cands = collectCandidates(drives).filter((c) => c.level === 1);
     const rulesFilter = Array.isArray(args?.rules) && args.rules.length > 0 ? args.rules : undefined;
     const manifest: ManifestEntry[] = [];
+    const before = dryRun ? new Map<string, number>() : readDriveFree(drives);
     const r = cleanL1(cands, { yes: !dryRun, rulesFilter, manifest });
+    const change = dryRun ? "" : formatFreeChange(before, readDriveFree(drives));
     const mf = dryRun ? '(演练)' : saveManifest(manifest);
-    return `L1 安全清理${dryRun ? '预览' : '完成'}！\n涉及体积: **${fmtSize(dryRun ? r.wouldFreeBytes : r.freedBytes)}**\n账本: \`${mf}\`\n\n${generateCleanupMermaid(r.freedBytes, manifest)}`;
+    return `L1 安全清理${dryRun ? '预览' : '完成'}！\n涉及体积: **${fmtSize(dryRun ? r.wouldFreeBytes : r.freedBytes)}**\n账本: \`${mf}\`\n\n${generateCleanupMermaid(r.freedBytes, manifest)}\n${change}`;
   }
 
   if (name === 'janitor_clean_l2_confirmed') {
@@ -555,16 +577,16 @@ async function callTool(name: string, args: any): Promise<string> {
       { yes: true, manifest }
     );
     const mf = saveManifest(manifest);
-    return `✅ L2 授权清理完成 [${ruleId}]！释放 ${fmtSize(r.freedBytes)}，账本 \`${mf}\`。\n（注：若涉及 Program Files 受系统锁定目录，请调用 \`janitor_run_elevated\` 进行提权清理）`;
+    return `✅ L2 已处理 [${ruleId}]！移入回收站的逻辑大小 ${fmtSize(r.freedBytes)}，账本 \`${mf}\`。\n（注：若涉及 Program Files 受系统锁定目录，请调用 \`janitor_run_elevated\` 进行提权清理）`;
   }
 
   if (name === 'janitor_run_elevated') {
     const script = path.join(JANITOR_HOME, 'scripts', 'elevated-clean.ps1');
-    spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script], {
+    spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, '-OpenWindowsCleanup'], {
       detached: true,
       stdio: 'ignore',
     }).unref();
-    return `已唤起提权深度清理脚本 (\`${script}\`)，请在 Windows 弹出的 UAC 授权对话框中点击“是”。执行日志将写入 \`state/elevated-clean.log\`。`;
+    return `已打开 Windows 清理引导 (\`${script}\`)，请在 Windows 清理界面选择要处理的项目。`;
   }
 
   if (name === 'janitor_infer_file_purpose') {

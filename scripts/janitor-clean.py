@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-NODE = shutil.which("node") or r"D:\NodeJS\node.exe"
+NODE = shutil.which("node") or "node"
 SCRIPT = str(Path(__file__).resolve().parent.parent / "src" / "index.ts")
 ARGS = [
     NODE,
@@ -24,7 +24,6 @@ ARGS = [
     "--yes",
     "--below-gb",
     "25",
-    "--push",
 ]
 
 CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)

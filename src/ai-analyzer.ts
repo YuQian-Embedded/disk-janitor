@@ -1,3 +1,4 @@
+import { classifyCleanupPath } from './cleanup-advice.ts';
 // disk-janitor — ai-analyzer: 全类型多维度 AI 路径与用途推断引擎 + Mermaid 影响图生成
 import { readdirSync, statSync, lstatSync, existsSync, rmSync } from 'node:fs';
 import path from 'node:path';
@@ -49,7 +50,18 @@ export function inferPathPurpose(targetPath: string, bytes = 0): AIInferenceResu
   const dot = base.lastIndexOf('.');
   const ext = dot >= 0 ? base.slice(dot) : '';
 
-  // 1. 桌面快捷方式与核心个人文件保护 (特别防护用户反馈的反重力平台等图标)
+  const advice = classifyCleanupPath(norm);
+  if (advice) {
+    return {
+      path: norm, bytes, extension: ext, vendor: advice.vendor,
+      fileRole: advice.role, purpose: advice.purpose,
+      suggestedLevel: advice.level, levelLabel: advice.level === 2 ? '需确认' : '保留并检查',
+      reason: advice.reason, action: advice.level === 2 ? 'confirm' : 'keep',
+      impactSummary: advice.impact, canRebuild: advice.rebuild,
+    };
+  }
+
+  // 1. 桌面快捷方式与核心个人文件保护
   if (ext === '.lnk' || ext === '.url' || lower.includes('\\desktop') || lower.includes('\\personal知识库')) {
     if (ext === '.lnk' || ext === '.url') {
       return {
@@ -236,6 +248,32 @@ export function inferPathPurpose(targetPath: string, bytes = 0): AIInferenceResu
     };
   }
 
+  // AI 大模型权重文件
+  if (
+    ext === '.gguf' ||
+    ext === '.safetensors' ||
+    ext === '.onnx' ||
+    ext === '.pt' ||
+    ext === '.pth' ||
+    lower.includes('\\models\\') ||
+    lower.includes('\\lm-studio\\')
+  ) {
+    return {
+      path: norm,
+      bytes,
+      extension: ext,
+      vendor: 'AI / Machine Learning (LM Studio / Ollama / PyTorch)',
+      fileRole: 'MODEL_WEIGHT',
+      purpose: '本地 AI 大模型离线神经网络权重与图计算文件',
+      suggestedLevel: 3,
+      levelLabel: 'L3 (仅报告/建议外移)',
+      reason: '本地模型核心资产，体积通常巨大（数 GB ~ 数十 GB），不可盲目删除！建议搬移至其他盘符',
+      action: 'keep',
+      impactSummary: '删除后若需再次使用，需消耗漫长时间与网络流量重新下载数十 GB',
+      canRebuild: true,
+    };
+  }
+
   // 临时文件与安装解压暂存
   if (
     lower.includes('\\appdata\\local\\temp') ||
@@ -320,32 +358,6 @@ export function inferPathPurpose(targetPath: string, bytes = 0): AIInferenceResu
   }
 
   // 5. Level 3: 仅报告 / 深度决策 (CLEANUP_REPORT_ONLY = 3)
-  // AI 大模型权重文件
-  if (
-    ext === '.gguf' ||
-    ext === '.safetensors' ||
-    ext === '.onnx' ||
-    ext === '.pt' ||
-    ext === '.pth' ||
-    lower.includes('\\models\\') ||
-    lower.includes('\\lm-studio\\')
-  ) {
-    return {
-      path: norm,
-      bytes,
-      extension: ext,
-      vendor: 'AI / Machine Learning (LM Studio / Ollama / PyTorch)',
-      fileRole: 'MODEL_WEIGHT',
-      purpose: '本地 AI 大模型离线神经网络权重与图计算文件',
-      suggestedLevel: 3,
-      levelLabel: 'L3 (仅报告/建议外移)',
-      reason: '本地模型核心资产，体积通常巨大（数 GB ~ 数十 GB），不可盲目删除！建议搬移至其他盘符',
-      action: 'keep',
-      impactSummary: '删除后若需再次使用，需消耗漫长时间与网络流量重新下载数十 GB',
-      canRebuild: true,
-    };
-  }
-
   // 虚拟化与系统镜像 (WSL2 / Docker / ISO)
   if (ext === '.vhdx' || ext === '.vdi' || ext === '.vmdk' || ext === '.iso' || lower.includes('\\docker\\wsl')) {
     return {

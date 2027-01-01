@@ -65,7 +65,7 @@ export const RULES: Rule[] = [
   { id: 'quark-updates', level: 1, desc: '夸克浏览器自动更新安装包残留', roots: ['{D}:\\Users\\*\\AppData\\Local\\Quark\\User Data\\updates'] },
   { id: 'vscode-vsix-cache', level: 1, desc: 'VS Code 插件离线包备份 (CachedExtensionVSIXs)', roots: ['{D}:\\Users\\*\\AppData\\Roaming\\Code\\CachedExtensionVSIXs'] },
   { id: 'codex-tmp', level: 1, desc: 'Codex 会话历史与临时运行时缓存', roots: ['{D}:\\Users\\*\\.codex\\.tmp'] },
-  { id: 'uv-cache', level: 1, desc: 'Python UV 包管理器下载与预编译缓存', roots: ['{D}:\\Users\\*\\AppData\\Local\\uv\\cache', '{D}:\\Users\\*\\AppData\\Roaming\\uv\\cache'] },
+  { id: 'uv-cache', level: 3, desc: 'uv 缓存可能包含正在运行的 uvx/MCP 环境，先检查占用并使用 uv cache clean', roots: ['{D}:\\Users\\*\\AppData\\Local\\uv\\cache', '{D}:\\Users\\*\\AppData\\Roaming\\uv\\cache'] },
   {
     id: 'quark-cache',
     level: 1,
@@ -121,6 +121,7 @@ export const RULES: Rule[] = [
   },
 
   // ── L2 级：需人工确认（旧版本组件残留、安装包仓库、回收站） ─────────────────────
+  { id: 'intel-driver-setup', level: 2, desc: 'Intel 图形驱动安装解压目录，核实安装活动和离线修复需求后确认', roots: ['{D}:\\Program Files\\Intel\\GfxDriverSetup-*'], mode: 'purgeTree' },
   { id: 'recycle-bin', level: 2, desc: '回收站（建议人工确认无误后清空）', roots: ['{D}:\\$Recycle.Bin'] },
   {
     id: 'mathworks-old-servicehost',
