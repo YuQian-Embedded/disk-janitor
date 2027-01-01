@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="300" viewBox="0 0 1120 300" role="img" aria-label="disk-janitor Windows disk cleanup">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101b36"/><stop offset="1" stop-color="#173b50"/></linearGradient>
+    <linearGradient id="accent" x2="1" y2="1"><stop stop-color="#55e3c1"/><stop offset="1" stop-color="#5a9cff"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#b4dbff" stroke-opacity=".08"/></pattern>
+  </defs>
+  <rect width="1120" height="300" rx="22" fill="url(#bg)"/>
+  <rect width="1120" height="300" rx="22" fill="url(#grid)"/>
+  <g transform="translate(52 56)">
+    <rect width="188" height="188" rx="36" fill="#ffffff" fill-opacity=".06" stroke="#a2e6df" stroke-opacity=".3"/>
+    <g fill="none" stroke="url(#accent)" stroke-width="4">
+      <rect x="34" y="38" width="120" height="38" rx="10"/>
+      <rect x="34" y="83" width="120" height="38" rx="10"/>
+      <rect x="34" y="128" width="120" height="24" rx="8"/>
+    </g>
+    <g fill="#55e3c1"><circle cx="51" cy="57" r="4"/><circle cx="51" cy="102" r="4"/></g>
+    <path d="M70 57h62M70 102h43" stroke="#88b9e6" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="280" y="82" font-size="16" letter-spacing="3" font-weight="600" fill="#65e0c4">WINDOWS · DISK TOOLKIT</text>
+    <text x="276" y="148" font-size="58" font-weight="700" fill="#f4f8ff">disk-janitor</text>
+    <text x="280" y="190" font-size="23" fill="#c7d9ed">C drive cleanup, monitoring &amp; AI tools</text>
+    <g font-size="15" fill="#d6e6f6">
+      <rect x="280" y="215" width="112" height="33" rx="16" fill="#ffffff" fill-opacity=".10"/><text x="298" y="237">Monitor</text>
+      <rect x="404" y="215" width="112" height="33" rx="16" fill="#ffffff" fill-opacity=".10"/><text x="423" y="237">Cleanup</text>
+      <rect x="528" y="215" width="112" height="33" rx="16" fill="#ffffff" fill-opacity=".10"/><text x="548" y="237">MCP</text>
+    </g>
+  </g>
+  <g transform="translate(864 46)" opacity=".85">
+    <rect width="194" height="208" rx="18" fill="#0c2538" stroke="#6b97bb" stroke-opacity=".5"/>
+    <g fill="url(#accent)"><rect x="23" y="127" width="22" height="57" rx="5"/><rect x="54" y="102" width="22" height="82" rx="5"/><rect x="85" y="115" width="22" height="69" rx="5"/><rect x="116" y="73" width="22" height="111" rx="5"/><rect x="147" y="43" width="22" height="141" rx="5"/></g>
+    <path d="M24 33h66" stroke="#9db8d2" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -11,3 +11,5 @@ last-*.json
 last-*.md
 treemap-*.html
 decisions*.json
+
+artifacts/
